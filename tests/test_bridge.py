@@ -542,6 +542,28 @@ class TofuHostKeyStoreTestCase(unittest.TestCase):
             self.assertIn("nas.local", second_client.get_host_keys())
             self.assertTrue(known_hosts_path.exists())
 
+    def test_falls_back_when_requested_path_is_not_writable(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            requested_dir = Path(temp_dir) / "blocked"
+            fallback_dir = Path(temp_dir) / "fallback"
+            requested_dir.mkdir()
+            requested_dir.chmod(0o500)
+            requested_path = requested_dir / "known_hosts"
+            fallback_path = fallback_dir / "known_hosts"
+            store = TofuHostKeyStore(
+                requested_path,
+                fallback_path=fallback_path,
+            )
+            client = paramiko.SSHClient()
+
+            try:
+                store.load_into(client)
+            finally:
+                requested_dir.chmod(0o700)
+
+            self.assertEqual(store.path, fallback_path)
+            self.assertTrue(fallback_path.exists())
+
 
 class LiveSshIntegrationTestCase(unittest.TestCase):
     @classmethod

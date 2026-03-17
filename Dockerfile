@@ -6,20 +6,15 @@ ENV PORT=8099
 
 WORKDIR /app
 
-RUN useradd --create-home --shell /usr/sbin/nologin appuser
-
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 COPY README.md ./README.md
 
-RUN mkdir -p /data && chown -R appuser:appuser /app /data
-
-USER appuser
+RUN mkdir -p /data
 
 EXPOSE 8099
 VOLUME ["/data"]
 
 CMD ["python", "-m", "app"]
-
