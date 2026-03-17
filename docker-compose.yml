@@ -1,0 +1,9 @@
+services:
+  smartthings-edge-ssh-bridge:
+    build: .
+    container_name: smartthings-edge-ssh-bridge
+    ports:
+      - "8099:8099"
+    volumes:
+      - /volume1/docker/edgesshbridge/data:/data
+    restart: unless-stopped
