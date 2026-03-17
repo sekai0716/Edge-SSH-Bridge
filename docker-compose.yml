@@ -2,6 +2,7 @@ services:
   smartthings-edge-ssh-bridge:
     build: .
     container_name: smartthings-edge-ssh-bridge
+    user: "0:0"
     ports:
       - "8099:8099"
     volumes:
